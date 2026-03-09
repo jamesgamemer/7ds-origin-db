@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | 7DS Origin Database</title>
+  <meta name="description" content="Admin panel for managing the 7DS Origin character database." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wrapper">
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="index.html" class="navbar-brand">
+          <span>⚔️ 7DS Origin DB</span>
+        </a>
+        <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+        <ul class="navbar-nav" id="navMenu">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="characters.html">Characters</a></li>
+          <li><a href="tier-list.html">Tier List</a></li>
+          <li><a href="admin.html" class="active">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Login Gate (shown when not authenticated) -->
+  <div id="loginGate" style="display:none;">
+    <div style="min-height:80vh; display:flex; align-items:center; justify-content:center; padding:2rem;">
+      <div style="background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:var(--radius-xl); padding:2.5rem; width:100%; max-width:400px; box-shadow:var(--shadow-card);">
+        <h2 style="margin-bottom:0.5rem; font-size:1.5rem;">Admin Login</h2>
+        <p style="color:var(--text-muted); margin-bottom:1.5rem; font-size:0.875rem;">Sign in to access the admin panel.</p>
+        <div id="loginError" class="alert alert-error" style="display:none;"></div>
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="admin@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" />
+        </div>
+        <button id="loginBtn" class="btn btn-primary w-full" style="margin-top:0.5rem;">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel (shown when authenticated) -->
+  <div id="adminPanel" style="display:none;">
+
+    <div style="background:var(--bg-secondary); border-bottom:1px solid var(--border-color); padding:0.75rem 0;">
+      <div class="container" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <span style="font-size:0.875rem; color:var(--text-muted);">Logged in as: </span>
+          <span id="adminUserEmail" style="font-size:0.875rem; font-weight:600; color:var(--accent-purple-light);"></span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+      </div>
+    </div>
+
+    <main>
+      <div class="container">
+        <div class="admin-layout" style="padding-top:2rem;">
+
+          <!-- Sidebar Navigation -->
+          <aside class="admin-sidebar">
+            <h3>Admin Menu</h3>
+            <button class="admin-nav-item active" data-section="characters">📋 Characters</button>
+            <button class="admin-nav-item" data-section="add-character">➕ Add Character</button>
+            <button class="admin-nav-item" data-section="tiers">🏆 Tier Rankings</button>
+            <button class="admin-nav-item" data-section="weapons">⚔️ Weapons &amp; Skills</button>
+            <button class="admin-nav-item" data-section="import">⬇️ Import Data</button>
+          </aside>
+
+          <!-- Main Content Area -->
+          <div class="admin-content">
+
+            <!-- ── Section: Characters List ─────────────────── -->
+            <div class="admin-section active" id="section-characters">
+              <div class="page-header flex-between">
+                <div>
+                  <h2>Characters</h2>
+                  <p>Manage all characters in the database</p>
+                </div>
+                <button class="btn btn-primary" onclick="showSection('add-character')">+ Add Character</button>
+              </div>
+
+              <div class="card" style="overflow:auto;">
+                <table class="data-table" id="charactersTable">
+                  <thead>
+                    <tr>
+                      <th>Character</th>
+                      <th>Rarity</th>
+                      <th>Weapon Type</th>
+                      <th>Tier</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="charactersTableBody">
+                    <tr><td colspan="5" class="text-center text-muted" style="padding:2rem;">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ── Section: Add/Edit Character ────────────────── -->
+            <div class="admin-section" id="section-add-character">
+              <div class="page-header">
+                <h2 id="charFormTitle">Add New Character</h2>
+                <p>Fill in the character details below</p>
+              </div>
+
+              <div class="card" style="padding:1.5rem;">
+                <input type="hidden" id="editCharId" />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                  <div class="form-group">
+                    <label class="form-label" for="charName">Character Name *</label>
+                    <input type="text" id="charName" class="form-control" placeholder="e.g. Escanor" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="charRarity">Rarity</label>
+                    <select id="charRarity" class="form-control">
+                      <option value="">— Select —</option>
+                      <option value="SSR">SSR</option>
+                      <option value="SR">SR</option>
+                      <option value="R">R</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="charWeapon">Weapon Type</label>
+                    <input type="text" id="charWeapon" class="form-control" placeholder="e.g. Axe, Staff, Shield" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="charImage">Image URL</label>
+                    <input type="url" id="charImage" class="form-control" placeholder="https://..." />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="charDescription">Description</label>
+                  <textarea id="charDescription" class="form-control" rows="4" placeholder="Character lore and description..."></textarea>
+                </div>
+                <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:0.5rem;">
+                  <button class="btn btn-secondary" onclick="resetCharForm()">Cancel</button>
+                  <button class="btn btn-primary" id="saveCharBtn" onclick="saveCharacter()">Save Character</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Section: Tier Rankings ─────────────────────── -->
+            <div class="admin-section" id="section-tiers">
+              <div class="page-header">
+                <h2>Tier Rankings</h2>
+                <p>Assign or update tier rankings for characters</p>
+              </div>
+
+              <div class="card" style="padding:1.5rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1rem; margin-bottom:1rem;">Assign Tier</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:1rem; align-items:end;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Character</label>
+                    <select id="tierCharSelect" class="form-control">
+                      <option value="">— Select Character —</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Tier Rank</label>
+                    <select id="tierRankSelect" class="form-control">
+                      <option value="">— Select Tier —</option>
+                      <option value="SS">SS — Best in game</option>
+                      <option value="S">S — Excellent</option>
+                      <option value="A">A — Very Good</option>
+                      <option value="B">B — Good</option>
+                      <option value="C">C — Average</option>
+                      <option value="D">D — Below Average</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-primary" onclick="saveTier()">Save Tier</button>
+                </div>
+              </div>
+
+              <div class="card" style="overflow:auto;">
+                <table class="data-table" id="tiersTable">
+                  <thead>
+                    <tr>
+                      <th>Character</th>
+                      <th>Current Tier</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tiersTableBody">
+                    <tr><td colspan="3" class="text-center text-muted" style="padding:2rem;">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ── Section: Weapons & Skills ──────────────────── -->
+            <div class="admin-section" id="section-weapons">
+              <div class="page-header">
+                <h2>Weapons &amp; Skills</h2>
+                <p>Add weapons and skills to characters</p>
+              </div>
+
+              <!-- Add Weapon -->
+              <div class="card" style="padding:1.5rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1rem; margin-bottom:1rem;">Add Weapon</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:1rem; align-items:end;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Character</label>
+                    <select id="weaponCharSelect" class="form-control">
+                      <option value="">— Select Character —</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Weapon Name</label>
+                    <input type="text" id="weaponName" class="form-control" placeholder="e.g. Weapon 1" />
+                  </div>
+                  <button class="btn btn-primary" onclick="addWeapon()">Add Weapon</button>
+                </div>
+              </div>
+
+              <!-- Add Skill -->
+              <div class="card" style="padding:1.5rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1rem; margin-bottom:1rem;">Add Skill to Weapon</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                  <div class="form-group">
+                    <label class="form-label">Character</label>
+                    <select id="skillCharSelect" class="form-control" onchange="loadWeaponsForSkill()">
+                      <option value="">— Select Character —</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Weapon</label>
+                    <select id="skillWeaponSelect" class="form-control">
+                      <option value="">— Select Weapon —</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Skill Name *</label>
+                    <input type="text" id="skillName" class="form-control" placeholder="e.g. Sunshine" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Skill Type</label>
+                    <select id="skillType" class="form-control">
+                      <option value="Active">Active</option>
+                      <option value="Passive">Passive</option>
+                      <option value="Ultimate">Ultimate</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Skill Icon URL</label>
+                    <input type="url" id="skillIcon" class="form-control" placeholder="https://..." />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="skillDescription" class="form-control" rows="3" placeholder="Skill description..."></textarea>
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; margin-top:0.5rem;">
+                  <button class="btn btn-primary" onclick="addSkill()">Add Skill</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Section: Import Data ────────────────────────── -->
+            <div class="admin-section" id="section-import">
+              <div class="page-header">
+                <h2>Import Data</h2>
+                <p>Automatically import character data from 7dsorigin.gg</p>
+              </div>
+
+              <div class="alert alert-warning">
+                <strong>Note:</strong> The browser-based import uses a CORS proxy. For production use, run the Node.js script <code>js/import-characters.js</code> directly on a server.
+              </div>
+
+              <div class="card" style="padding:1.5rem; margin-top:1rem;">
+                <h3 style="font-size:1rem; margin-bottom:1rem;">Import Configuration</h3>
+
+                <div class="form-group">
+                  <label class="form-label">Source URL</label>
+                  <input type="url" id="importUrl" class="form-control" value="https://7dsorigin.gg/en/characters" readonly />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Import Mode</label>
+                  <select id="importMode" class="form-control">
+                    <option value="upsert">Upsert (add new + update existing)</option>
+                    <option value="insert_only">Insert only (skip existing)</option>
+                  </select>
+                </div>
+
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+                  <button class="btn btn-primary btn-lg" id="startImportBtn" onclick="startImport()">
+                    ⬇️ Start Import
+                  </button>
+                  <button class="btn btn-secondary" onclick="clearImportLog()">Clear Log</button>
+                </div>
+
+                <div style="margin-top:1.5rem;">
+                  <label class="form-label">Import Log</label>
+                  <div class="import-log" id="importLog">Ready to import. Click "Start Import" to begin.\n</div>
+                </div>
+              </div>
+
+              <!-- Manual JSON Import -->
+              <div class="card" style="padding:1.5rem; margin-top:1.5rem;">
+                <h3 style="font-size:1rem; margin-bottom:0.5rem;">Manual JSON Import</h3>
+                <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:1rem;">
+                  Paste a JSON array of character objects to import directly.
+                </p>
+                <div class="form-group">
+                  <label class="form-label">JSON Data</label>
+                  <textarea id="jsonImportData" class="form-control" rows="8" placeholder='[
+  {
+    "name": "Escanor",
+    "rarity": "SSR",
+    "weapon_type": "Axe",
+    "image_url": "https://...",
+    "description": "...",
+    "tier_rank": "S"
+  }
+]'></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="importFromJson()">Import JSON</button>
+              </div>
+            </div>
+
+          </div><!-- /admin-content -->
+        </div><!-- /admin-layout -->
+      </div>
+    </main>
+  </div><!-- /adminPanel -->
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">⚔️ 7DS Origin Database — Admin Panel</div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

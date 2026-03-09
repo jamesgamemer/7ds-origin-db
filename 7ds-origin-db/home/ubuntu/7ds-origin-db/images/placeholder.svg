@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="267" viewBox="0 0 200 267">
+  <rect width="200" height="267" fill="#1c2128"/>
+  <rect x="1" y="1" width="198" height="265" fill="none" stroke="#30363d" stroke-width="1"/>
+  <!-- Sword icon -->
+  <g transform="translate(100, 133)" fill="#30363d">
+    <rect x="-3" y="-50" width="6" height="80" rx="2"/>
+    <rect x="-18" y="-10" width="36" height="6" rx="2"/>
+    <polygon points="0,-65 -5,-50 5,-50"/>
+    <rect x="-4" y="30" width="8" height="20" rx="2"/>
+  </g>
+  <text x="100" y="210" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6e7681">No Image</text>
+</svg>
