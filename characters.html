@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Characters | 7DS Origin Database</title>
+  <meta name="description" content="Browse all Seven Deadly Sins: Origin characters. Filter by weapon type, rarity, and tier." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wrapper">
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="index.html" class="navbar-brand">
+          <span>⚔️ 7DS Origin DB</span>
+        </a>
+        <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+        <ul class="navbar-nav" id="navMenu">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="characters.html" class="active">Characters</a></li>
+          <li><a href="tier-list.html">Tier List</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero-banner">
+    <div class="container">
+      <h1>Characters</h1>
+      <p>Browse all characters from Seven Deadly Sins: Origin</p>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="🔍 Search characters..."
+          autocomplete="off"
+        />
+
+        <div class="filter-buttons" id="rarityFilters">
+          <button class="filter-btn active" data-rarity="all">All Rarities</button>
+          <button class="filter-btn" data-rarity="SSR">SSR</button>
+          <button class="filter-btn" data-rarity="SR">SR</button>
+          <button class="filter-btn" data-rarity="R">R</button>
+        </div>
+
+        <div class="filter-buttons" id="weaponFilters">
+          <button class="filter-btn active" data-weapon="all">All Weapons</button>
+          <!-- Populated dynamically from DB -->
+        </div>
+
+        <div class="filter-buttons" id="tierFilters">
+          <button class="filter-btn active" data-tier="all">All Tiers</button>
+          <button class="filter-btn" data-tier="SS">SS</button>
+          <button class="filter-btn" data-tier="S">S</button>
+          <button class="filter-btn" data-tier="A">A</button>
+          <button class="filter-btn" data-tier="B">B</button>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <span id="resultsCount" style="font-size:0.875rem; color:var(--text-muted);">Loading...</span>
+        <select id="sortSelect" class="form-control" style="width:auto; padding:0.4rem 0.75rem; font-size:0.85rem;">
+          <option value="name">Sort: Name (A–Z)</option>
+          <option value="name_desc">Sort: Name (Z–A)</option>
+          <option value="rarity">Sort: Rarity</option>
+          <option value="tier">Sort: Tier</option>
+          <option value="newest">Sort: Newest</option>
+        </select>
+      </div>
+
+      <!-- Characters Grid -->
+      <div id="charactersGrid" class="characters-grid">
+        <!-- Skeleton loaders -->
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">⚔️ 7DS Origin Database — Community Fan Site</div>
+        <ul class="footer-links">
+          <li><a href="characters.html">Characters</a></li>
+          <li><a href="tier-list.html">Tier List</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/characters.js"></script>
+</body>
+</html>

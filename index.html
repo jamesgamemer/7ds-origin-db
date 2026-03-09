@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7DS Origin Database | Seven Deadly Sins: Origin</title>
+  <meta name="description" content="The ultimate database for Seven Deadly Sins: Origin. Browse characters, tier lists, skills, and weapons." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-wrapper">
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="index.html" class="navbar-brand">
+          <span>⚔️ 7DS Origin DB</span>
+        </a>
+        <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+        <ul class="navbar-nav" id="navMenu">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="characters.html">Characters</a></li>
+          <li><a href="tier-list.html">Tier List</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <div class="container">
+      <h1>Seven Deadly Sins: Origin</h1>
+      <p>The ultimate community database for characters, tier lists, skills, and weapons.</p>
+      <div style="margin-top:1.5rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <a href="characters.html" class="btn btn-primary btn-lg">Browse Characters</a>
+        <a href="tier-list.html" class="btn btn-secondary btn-lg">View Tier List</a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+
+      <!-- Stats Bar -->
+      <div id="statsBar" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:1rem; margin-bottom:2.5rem;">
+        <div class="card" style="padding:1.25rem; text-align:center;">
+          <div style="font-size:2rem; font-weight:800; color:var(--accent-purple-light);" id="statTotalChars">—</div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.25rem;">Total Characters</div>
+        </div>
+        <div class="card" style="padding:1.25rem; text-align:center;">
+          <div style="font-size:2rem; font-weight:800; color:var(--accent-gold-light);" id="statSSRChars">—</div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.25rem;">SSR Characters</div>
+        </div>
+        <div class="card" style="padding:1.25rem; text-align:center;">
+          <div style="font-size:2rem; font-weight:800; color:#4ade80;" id="statTiered">—</div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.25rem;">Tiered Characters</div>
+        </div>
+        <div class="card" style="padding:1.25rem; text-align:center;">
+          <div style="font-size:2rem; font-weight:800; color:#60a5fa;" id="statWeaponTypes">—</div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.25rem;">Weapon Types</div>
+        </div>
+      </div>
+
+      <!-- Featured Characters (Latest) -->
+      <div class="page-header">
+        <h2>Latest Characters</h2>
+        <p>Recently added to the database</p>
+      </div>
+      <div id="featuredChars" class="characters-grid" style="margin-bottom:2.5rem;">
+        <!-- Loaded dynamically -->
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+        <div class="skeleton" style="height:260px; border-radius:var(--radius-lg);"></div>
+      </div>
+
+      <!-- Top Tier Preview -->
+      <div class="page-header">
+        <h2>Top Tier Characters</h2>
+        <p>The strongest characters in the current meta</p>
+      </div>
+      <div id="topTierPreview" style="margin-bottom:2.5rem;">
+        <div class="loading-spinner"><div class="spinner"></div> Loading tier data...</div>
+      </div>
+
+      <div style="text-align:center; margin-top:1rem;">
+        <a href="tier-list.html" class="btn btn-secondary">View Full Tier List →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          ⚔️ 7DS Origin Database — Community Fan Site. Not affiliated with Netmarble.
+        </div>
+        <ul class="footer-links">
+          <li><a href="characters.html">Characters</a></li>
+          <li><a href="tier-list.html">Tier List</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Home page specific logic
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadHomeStats();
+      await loadFeaturedCharacters();
+      await loadTopTierPreview();
+    });
+
+    async function loadHomeStats() {
+      try {
+        const [chars, tiered] = await Promise.all([
+          db.from('characters').select('id, rarity', { count: 'exact' }),
+          db.from('tiers').select('id', { count: 'exact' })
+        ]);
+
+        const total = chars.count || 0;
+        const ssrCount = (chars.data || []).filter(c => c.rarity === 'SSR').length;
+        const tieredCount = tiered.count || 0;
+
+        // Count unique weapon types
+        const weaponTypes = new Set((chars.data || []).map(c => c.weapon_type).filter(Boolean));
+
+        document.getElementById('statTotalChars').textContent = total;
+        document.getElementById('statSSRChars').textContent = ssrCount;
+        document.getElementById('statTiered').textContent = tieredCount;
+        document.getElementById('statWeaponTypes').textContent = weaponTypes.size;
+      } catch (e) {
+        console.error('Stats error:', e);
+      }
+    }
+
+    async function loadFeaturedCharacters() {
+      try {
+        const { data, error } = await db
+          .from('characters')
+          .select(`id, name, rarity, weapon_type, image_url, tiers(tier_rank)`)
+          .order('created_at', { ascending: false })
+          .limit(6);
+
+        if (error) throw error;
+
+        const container = document.getElementById('featuredChars');
+        if (!data || data.length === 0) {
+          container.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-state-icon">⚔️</div>
+            <h3>No characters yet</h3>
+            <p>Use the Admin panel to import characters.</p>
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = data.map(c => renderCharacterCard(c)).join('');
+      } catch (e) {
+        console.error('Featured chars error:', e);
+        document.getElementById('featuredChars').innerHTML = `<div class="alert alert-error" style="grid-column:1/-1">Failed to load characters. Please check your Supabase configuration.</div>`;
+      }
+    }
+
+    async function loadTopTierPreview() {
+      try {
+        const { data, error } = await db
+          .from('tiers')
+          .select(`tier_rank, characters(id, name, image_url)`)
+          .in('tier_rank', ['SS', 'S'])
+          .order('tier_rank');
+
+        if (error) throw error;
+
+        const container = document.getElementById('topTierPreview');
+        if (!data || data.length === 0) {
+          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📊</div><h3>No tier data yet</h3></div>`;
+          return;
+        }
+
+        // Group by tier
+        const grouped = {};
+        data.forEach(t => {
+          if (!grouped[t.tier_rank]) grouped[t.tier_rank] = [];
+          if (t.characters) grouped[t.tier_rank].push(t.characters);
+        });
+
+        container.innerHTML = Object.entries(grouped).map(([tier, chars]) => `
+          <div class="tier-row" style="margin-bottom:1rem;">
+            <div class="tier-label tier-${tier.toLowerCase()}">${tier}</div>
+            <div class="tier-characters">
+              ${chars.map(c => `
+                <a href="character.html?id=${c.id}" class="tier-char-card">
+                  <div class="tier-char-avatar">
+                    <img src="${c.image_url || 'images/placeholder.png'}" alt="${c.name}" loading="lazy" onerror="this.src='images/placeholder.png'">
+                  </div>
+                  <span class="tier-char-name">${c.name}</span>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error('Top tier error:', e);
+      }
+    }
+  </script>
+</body>
+</html>
